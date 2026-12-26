@@ -314,4 +314,5 @@ let pwaPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault()
 <script src="{{ asset('js/planner-growth.js') }}?v={{ @filemtime(public_path('js/planner-growth.js')) }}"></script>
 <script src="{{ asset('js/planner-filters.js') }}?v={{ @filemtime(public_path('js/planner-filters.js')) }}"></script>
 <script src="{{ asset('js/planner-rituals.js') }}?v={{ @filemtime(public_path('js/planner-rituals.js')) }}"></script>
-<script src="{{ asset('js/planner-breakdown.js') }}?v={{ @filemtime(public_path('js/planner-breakdown.js')) }}"></script></body></html>
+<script src="{{ asset('js/planner-breakdown.js') }}?v={{ @filemtime(public_path('js/planner-breakdown.js')) }}"></script>
+<script src="{{ asset('js/planner-wizard.js') }}?v={{ @filemtime(public_path('js/planner-wizard.js')) }}"></script></body></html>
