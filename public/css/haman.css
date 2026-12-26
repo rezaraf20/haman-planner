@@ -717,16 +717,23 @@ button.tagopt { border: 0; background: none; padding: 0; font: inherit; }
 @media (max-width: 520px) { .bd-row { grid-template-columns: 18px minmax(0, 1fr) 64px auto; } .bd-row > .muted { display: none; } }
 .bd-dot { flex: none; width: 8px; height: 8px; margin: 7px 4px 0; border-radius: 999px; border: 2px solid var(--text-3); }
 
-/* Task wizard + turquoise second colour */
-.btn.primary, .btn.accent { background-image: linear-gradient(120deg, var(--accent), var(--teal)); border-color: transparent; }
+/* Task wizard + charts; amber complementary colour */
+:root { --accent-2: #e0893a; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
 .stepbtn { background: none; border: 0; border-top: 4px solid var(--line); padding: 8px 2px; font: inherit; font-size: var(--fs-sm); color: var(--text-3); cursor: pointer; }
-.stepbtn.done { border-image: linear-gradient(90deg, var(--accent), var(--teal)) 1; }
+.stepbtn.done { border-image: linear-gradient(var(--accent-2), var(--accent-2)) 1; }
 .stepbtn[aria-current=step] { color: var(--accent); font-weight: 700; }
 .step { min-height: 240px; align-content: start; }
 .step[hidden], .field select[hidden] { display: none; }
 .step .field { grid-column: 1 / -1; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .chip-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
-.chip-btn:hover { border-color: var(--teal); }
-.chip-btn[aria-pressed=true] { background: linear-gradient(120deg, var(--accent), var(--teal)); border-color: transparent; color: #fff; }
+.chip-btn:hover { border-color: var(--accent-2); }
+.chip-btn[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+.donut { width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; }
+.donut b { width: 106px; height: 106px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 22px; }
+.bar { display: grid; grid-template-columns: 100px 1fr auto; gap: 10px; align-items: center; margin: 10px 0; font-size: var(--fs-sm); }
+.bar i { height: 10px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.bar i span { display: block; height: 100%; border-radius: inherit; }
+.charts .card { border-top: 3px solid var(--accent-2); }
