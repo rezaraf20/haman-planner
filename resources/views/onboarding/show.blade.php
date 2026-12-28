@@ -16,6 +16,8 @@
 <form method="post" action="{{ route('onboarding.store', $step) }}">@csrf
 <h2 style="margin:0 0 6px">{{ __('onboarding.goal_title') }}</h2>
 <p class="muted" style="line-height:1.9">{{ __('onboarding.goal_text') }}</p>
+<div class="field"><label>{{ app()->getLocale() === 'fa' ? 'کدام به تو نزدیک‌تر است؟ (قالب آماده می‌سازیم)' : 'Which fits you best? (we add a starter template)' }}</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">@foreach(\App\Http\Controllers\OnboardingController::TEMPLATES as $key => $tpl)<label style="border:1px solid var(--line-strong);border-radius:12px;padding:12px;cursor:pointer;display:flex;gap:8px;align-items:center;margin:0"><input type="radio" name="role" value="{{ $key }}" style="width:auto;min-height:0" @checked(old('role') === $key)>{{ $tpl[0][app()->getLocale() === 'fa' ? 0 : 1] }}</label>@endforeach</div></div>
 <div class="field"><label>{{ __('onboarding.goal_label') }}</label><input name="goal" value="{{ old('goal') }}" maxlength="255" placeholder="{{ __('onboarding.goal_placeholder') }}"></div>
 <div class="field"><label>{{ __('onboarding.task_label') }}</label><input name="task" value="{{ old('task') }}" maxlength="255" placeholder="{{ __('onboarding.task_placeholder') }}"></div>
 <button class="btn">{{ __('onboarding.next') }}</button>
