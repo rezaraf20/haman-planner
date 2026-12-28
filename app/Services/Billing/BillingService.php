@@ -92,6 +92,8 @@ final class BillingService
             throw new BillingException('billing.errors.already_auto_renewing');
         }
 
+        $amount = app(ReferralService::class)->discounted($user, (int) $amount, $gateway->currency());
+
         $payment = Payment::create([
             'user_id' => $user->id,
             'plan_id' => $plan->id,
@@ -164,6 +166,7 @@ final class BillingService
                 'meta' => array_merge((array) $locked->meta, ['verification' => $result->raw]),
             ]);
             $this->activatePaid($locked);
+            app(ReferralService::class)->reward($locked);
             return $locked->fresh();
         });
     }

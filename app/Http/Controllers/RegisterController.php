@@ -28,6 +28,10 @@ final class RegisterController extends Controller
         }
         abort_unless(self::enabled(), 404);
 
+        if (is_string($ref = request()->query('ref'))) {
+            session()->put('referral_code', $ref);
+        }
+
         return view('auth.register');
     }
 
@@ -66,6 +70,8 @@ final class RegisterController extends Controller
             'timezone' => Timezones::valid($tz) ? $tz : (string) config('app.timezone'),
             'onboarded_at' => null,
         ]);
+
+        app(\App\Services\Billing\ReferralService::class)->attach($user, $request->session()->pull('referral_code'));
 
         Auth::login($user);
         $request->session()->regenerate();

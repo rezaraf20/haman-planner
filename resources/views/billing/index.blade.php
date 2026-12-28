@@ -13,6 +13,15 @@
 @php($sub = $summary['subscription'])
 @php($plan = $summary['plan'])
 <h1>{{ __('billing.title') }}</h1>
+@php($ref = app(\App\Services\Billing\ReferralService::class))
+@php($fa = app()->getLocale() === 'fa')
+<div class="card" style="margin-bottom:16px">
+<h2>{{ $fa ? 'دعوت دوستان' : 'Invite friends' }}</h2>
+<p class="muted">{{ $fa ? 'دوستت با لینک تو ۵٪ تخفیف اولین خرید می‌گیرد و ۱۰٪ مبلغ آن به کیف پول تو می‌آید.' : 'Your friend gets 5% off the first purchase and you get 10% of it in your wallet.' }}</p>
+<input readonly dir="ltr" style="width:100%" onclick="this.select()" value="{{ route('register', ['ref' => $ref->code(auth()->user())]) }}">
+<p><b>{{ $fa ? 'موجودی کیف پول:' : 'Wallet:' }}</b> {{ \App\Support\LocalDate::number($ref->balance(auth()->user())) }} {{ $fa ? 'تومان' : 'IRT' }}</p>
+@if ($ref->eligible(auth()->user()))<div class="ok">{{ $fa ? '۵٪ تخفیف دعوت روی اولین خرید تومانی تو هنگام پرداخت اعمال می‌شود.' : 'Your 5% invite discount is applied at checkout.' }}</div>@endif
+</div>
 @if (session('billing_error'))<div class="err">{{ session('billing_error') }}</div>@endif
 
 <div class="card">

@@ -10,6 +10,8 @@ declare(strict_types=1);
 | meter/enforce, the currencies it can charge in and the payment providers it can use.
 */
 return [
+    'referral' => ['reward_percent' => 10, 'discount_percent' => 5],
+
     // Metered or counted limits a plan may set (null in a plan = unlimited).
     'metrics' => [
         'ai_requests' => ['type' => 'monthly'],          // AI Planner + AI command parsing
