@@ -74,6 +74,12 @@ final class OnboardingController extends Controller
             }
         }
 
+        if ($step === 3) {
+            $user->forceFill(['preferences' => array_merge(is_array($user->preferences) ? $user->preferences : [], [
+                'ritual_bot_nudges' => $request->boolean('ritual_bot_nudges'),
+            ])])->save();
+        }
+
         if ($step >= self::STEPS) {
             return $this->finish($request);
         }

@@ -28,6 +28,31 @@
     anchor?.insertAdjacentHTML('afterend', `<div class="charts">${html}</div>`);
   }
 
+  // Weekly share card: numbers only, never task titles.
+  async function shareCard(m) {
+    await document.fonts.ready;
+    const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 }), x = c.getContext('2d');
+    const font = getComputedStyle(document.body).fontFamily;
+    const text = (s, y, size, color, weight = 700) => { x.fillStyle = color; x.font = `${weight} ${size}px ${font}`; x.fillText(s, 540, y); };
+    x.fillStyle = '#5b4fe0'; x.fillRect(0, 0, 1080, 1920);
+    x.textAlign = 'center'; x.direction = fa ? 'rtl' : 'ltr';
+    text(L('هفت روز گذشته‌ی من', 'My last 7 days'), 360, 72, '#fff');
+    text(num(m.tasks_completed), 800, 320, '#ffc078');
+    text(L('کار انجام‌شده', 'tasks completed'), 920, 64, '#fff');
+    text(num(Math.round(Number(m.completion_rate) || 0)) + (fa ? '٪' : '%'), 1200, 140, '#fff');
+    text(L('نرخ تکمیل', 'completion rate'), 1290, 48, '#e4e1ff', 400);
+    text(L('هامان پلنر', 'Haman Planner'), 1700, 64, '#fff');
+    text('planner.hamantech.ir', 1790, 44, '#e4e1ff', 400);
+    c.toBlob(async blob => {
+      const file = new File([blob], 'haman-week.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+
   const baseAnalytics = window.analytics, baseReports = window.reports;
   window.analytics = async () => {
     await baseAnalytics();
@@ -47,6 +72,11 @@
     insert(card(L('وضعیت کارها', 'Task status'), donut(count('status'), num((d.tasks || []).length)))
       + card(L('توزیع اولویت', 'Priorities'), bars(count('priority')))
       + card(L('زمان تخمینی و واقعی', 'Estimate vs actual'), time(d.metrics.estimated_minutes, d.metrics.actual_minutes)));
+    if (period === 'week') {
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn small accent', textContent: L('ساخت کارت هفتگی', 'Weekly card') });
+      b.onclick = () => shareCard(d.metrics);
+      document.querySelector('#content .actions')?.append(b);
+    }
   };
   if (view === 'analytics') window.analytics();
   if (view === 'reports') window.reports();

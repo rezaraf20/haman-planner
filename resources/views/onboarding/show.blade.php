@@ -36,7 +36,9 @@
 @if (!$user->telegram_chat_id && !session('telegram_link_code'))
 <form method="post" action="{{ route('account.telegram.link') }}" style="margin-bottom:10px">@csrf<button class="btn" style="background:#229ED9">{{ __('onboarding.telegram_button') }}</button></form>
 @endif
-<form method="post" action="{{ route('onboarding.store', $step) }}">@csrf<button class="btn">{{ __('onboarding.next') }}</button></form>
+<form method="post" action="{{ route('onboarding.store', $step) }}">@csrf
+<label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" name="ritual_bot_nudges" value="1" style="width:auto;min-height:0" checked> {{ app()->getLocale() === 'fa' ? 'هر صبح و شب در تلگرام یادآوری‌ام کن' : 'Remind me on Telegram every morning and evening' }}</label>
+<button class="btn">{{ __('onboarding.next') }}</button></form>
 @else
 <form method="post" action="{{ route('onboarding.store', $step) }}">@csrf
 <h2 style="margin:0 0 6px">{{ __('onboarding.ai_title') }}</h2>
