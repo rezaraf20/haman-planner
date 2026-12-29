@@ -18,7 +18,7 @@ return [
         'canceled' => 'Canceled',
         'refunded' => 'Refunded',
     ],
-    'interval' => [
+    'interval' => ['wallet' => 'Wallet top-up', 
         'monthly' => 'monthly',
         'yearly' => 'yearly',
     ],

@@ -98,6 +98,7 @@ Route::middleware(['auth', TrackLastSeen::class])->group(function (): void {
 
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1,w-billing-checkout')->name('billing.checkout');
+    Route::post('/billing/wallet', [BillingController::class, 'topUp'])->middleware('throttle:10,1,w-billing-wallet')->name('billing.wallet');
     Route::post('/billing/trial', [BillingController::class, 'trial'])->name('billing.trial');
     Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
     Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
@@ -131,6 +132,13 @@ Route::middleware(['auth', TrackLastSeen::class])->group(function (): void {
         Route::post('/content/reset', [AdminContentController::class, 'resetContent'])->name('admin.content.reset');
         Route::get('/system', [AdminBusinessController::class, 'system'])->name('admin.system');
         Route::get('/analytics', [AdminBusinessController::class, 'analytics'])->name('admin.analytics');
+        Route::post('/wallet-settings', function (\Illuminate\Http\Request $r) {
+            foreach ($r->validate(['wallet_usd_rate' => 'required|integer|min:0|max:100000000', 'wallet_margin_percent' => 'required|integer|min:0|max:500']) as $k => $v) {
+                \App\Models\AppSetting::query()->updateOrCreate(['key' => $k], ['value' => (string) $v]);
+            }
+            \Illuminate\Support\Facades\Cache::forget('haman:app_settings:v1');
+            return back()->with('status', 'OK');
+        })->name('admin.wallet');
         Route::get('/ai', [\App\Http\Controllers\Admin\AdminAiController::class, 'index'])->name('admin.ai');
         Route::post('/ai', [\App\Http\Controllers\Admin\AdminAiController::class, 'store'])->name('admin.ai.store');
         Route::post('/ai/{provider}', [\App\Http\Controllers\Admin\AdminAiController::class, 'update'])->name('admin.ai.update');

@@ -32,7 +32,7 @@ final class ReferralService
     public function eligible(User $user): bool
     {
         return $user->referred_by !== null
-            && ! Payment::withoutGlobalScopes()->where('user_id', $user->id)->where('status', 'paid')->exists();
+            && ! Payment::withoutGlobalScopes()->where('user_id', $user->id)->where('status', 'paid')->where('billing_interval', '!=', 'wallet')->exists();
     }
 
     public function discounted(User $user, int $amount, string $currency): int
@@ -48,8 +48,8 @@ final class ReferralService
     public function reward(Payment $payment): void
     {
         $invitee = User::query()->find($payment->user_id);
-        $first = ! Payment::withoutGlobalScopes()->where('user_id', $payment->user_id)->where('status', 'paid')->whereKeyNot($payment->id)->exists();
-        if (! $invitee?->referred_by || $payment->currency !== 'IRT' || ! $first) {
+        $first = ! Payment::withoutGlobalScopes()->where('user_id', $payment->user_id)->where('status', 'paid')->where('billing_interval', '!=', 'wallet')->whereKeyNot($payment->id)->exists();
+        if (! $invitee?->referred_by || $payment->billing_interval === 'wallet' || $payment->currency !== 'IRT' || ! $first) {
             return;
         }
         DB::table('wallet_transactions')->insertOrIgnore([

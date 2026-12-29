@@ -51,6 +51,19 @@ final class BillingController extends Controller
         }
     }
 
+    public function topUp(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:50000', 'max:5000000'],
+            'provider' => ['required', 'string', Rule::in(array_keys($this->billing->gateways()))],
+        ]);
+        try {
+            return redirect()->away($this->billing->startTopUp($request->user(), (int) $data['amount'], $data['provider']));
+        } catch (BillingException $e) {
+            return back()->withErrors(['billing' => __($e->getMessage())]);
+        }
+    }
+
     /** Provider redirect target (signed URL). Works even if the browser session was lost. */
     public function callback(Request $request, Payment $payment): RedirectResponse
     {
@@ -80,7 +93,7 @@ final class BillingController extends Controller
         app()->setLocale(in_array($locale, ['fa', 'en'], true) ? $locale : app()->getLocale());
 
         $message = match ($payment->status) {
-            'paid' => __('billing.callback_paid', ['plan' => $payment->plan?->localizedName() ?? '']),
+            'paid' => $payment->billing_interval === 'wallet' ? ($locale === 'fa' ? 'کیف پول شارژ شد.' : 'Wallet topped up.') : __('billing.callback_paid', ['plan' => $payment->plan?->localizedName() ?? '']),
             'canceled' => __('billing.callback_canceled'),
             'failed' => __('billing.callback_failed'),
             default => __('billing.callback_pending'),

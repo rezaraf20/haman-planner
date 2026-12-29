@@ -15,10 +15,15 @@ final class WalletService
         return (int) DB::table('wallet_transactions')->where('user_id', $userId)->sum('amount');
     }
 
+    private function setting(string $key): int
+    {
+        return (int) \App\Support\AppSettings::all()[$key];
+    }
+
     /** Off until the admin sets a dollar rate. */
     public function enabled(): bool
     {
-        return (int) config('billing.wallet.usd_rate') > 0;
+        return $this->setting('wallet_usd_rate') > 0;
     }
 
     /** Charges one AI call if the user is past the plan allowance; the balance never goes below zero. */
@@ -33,7 +38,7 @@ final class WalletService
         if ($limit === null || $entitlements->used($user, 'ai_requests') <= $limit) {
             return;
         }
-        $toman = (int) ceil($usd * (int) config('billing.wallet.usd_rate') * (1 + (int) config('billing.wallet.margin_percent') / 100));
+        $toman = (int) ceil($usd * $this->setting('wallet_usd_rate') * (1 + $this->setting('wallet_margin_percent') / 100));
 
         DB::transaction(function () use ($userId, $toman) {
             User::query()->whereKey($userId)->lockForUpdate()->first(); // serialise per user

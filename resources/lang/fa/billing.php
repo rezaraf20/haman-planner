@@ -18,7 +18,7 @@ return [
         'canceled' => 'لغوشده',
         'refunded' => 'بازگشت وجه',
     ],
-    'interval' => [
+    'interval' => ['wallet' => 'شارژ کیف پول', 
         'monthly' => 'ماهانه',
         'yearly' => 'سالانه',
     ],

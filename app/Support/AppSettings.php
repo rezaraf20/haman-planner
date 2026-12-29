@@ -22,6 +22,8 @@ final class AppSettings
             'app_tagline' => '',      // Persian tagline (empty = translated default)
             'app_tagline_en' => '',   // English tagline (empty = translated default)
             'logo' => null,
+            'wallet_usd_rate' => (string) config('billing.wallet.usd_rate', 0),
+            'wallet_margin_percent' => (string) config('billing.wallet.margin_percent', 30),
             'registration_enabled' => (bool) config('services.haman_planner.registration', true),
             'signup_trial' => true,   // new accounts get the first public plan trial (Admin → Settings)
             'support_enabled' => true,

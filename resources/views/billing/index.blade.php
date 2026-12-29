@@ -20,6 +20,14 @@
 <p class="muted">{{ $fa ? 'دوستت با لینک تو ۵٪ تخفیف اولین خرید می‌گیرد و ۱۰٪ مبلغ آن به کیف پول تو می‌آید.' : 'Your friend gets 5% off the first purchase and you get 10% of it in your wallet.' }}</p>
 <input readonly dir="ltr" style="width:100%" onclick="this.select()" value="{{ route('register', ['ref' => $ref->code(auth()->user())]) }}">
 <p><b>{{ $fa ? 'موجودی کیف پول:' : 'Wallet:' }}</b> {{ \App\Support\LocalDate::number($ref->balance(auth()->user())) }} {{ $fa ? 'تومان' : 'IRT' }}</p>
+@php($irt = array_filter(app(\App\Services\Billing\BillingService::class)->gateways(), fn ($g) => $g->currency() === 'IRT' && $g->isConfigured()))
+@if ($irt && app(\App\Services\Billing\WalletService::class)->enabled())
+<form method="post" action="{{ route('billing.wallet') }}">@csrf
+<div class="field"><label>{{ $fa ? 'مبلغ شارژ (تومان، حداقل ۵۰٬۰۰۰)' : 'Top-up amount (IRT, min 50,000)' }}</label><input type="number" name="amount" min="50000" max="5000000" step="1000" value="50000" required></div>
+@foreach ($irt as $key => $g)<button class="btn small" name="provider" value="{{ $key }}">{{ $fa ? 'شارژ با' : 'Pay with' }} {{ $key }}</button>
+@endforeach
+</form>
+@endif
 @if ($ref->eligible(auth()->user()))<div class="ok">{{ $fa ? '۵٪ تخفیف دعوت روی اولین خرید تومانی تو هنگام پرداخت اعمال می‌شود.' : 'Your 5% invite discount is applied at checkout.' }}</div>@endif
 </div>
 @if (session('billing_error'))<div class="err">{{ session('billing_error') }}</div>@endif

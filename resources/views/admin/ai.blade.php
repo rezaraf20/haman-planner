@@ -1,6 +1,13 @@
 @extends('layouts.page')
 @section('title', __('admin.ai.title'))
 @section('content')
+@php($w = \App\Support\AppSettings::all())
+<form method="post" action="{{ route('admin.wallet') }}" class="card" style="margin-bottom:16px">@csrf
+<h2>کیف پول و نرخ دلار</h2>
+<div class="field"><label>نرخ دلار (تومان) — صفر یعنی خاموش</label><input type="number" name="wallet_usd_rate" min="0" value="{{ $w['wallet_usd_rate'] }}" required></div>
+<div class="field"><label>درصد سود</label><input type="number" name="wallet_margin_percent" min="0" max="500" value="{{ $w['wallet_margin_percent'] }}" required></div>
+<button class="btn primary">ذخیره</button>
+</form>
 @php($n = fn ($v) => \App\Support\LocalDate::number((int) $v))
 @php($f = $edit)
 <h1>{{ __('admin.ai.title') }}</h1>

@@ -123,6 +123,30 @@ final class BillingService
         return $session->redirectUrl;
     }
 
+    /** One-time Toman top-up of the wallet; credited in activatePaid() after the gateway verifies it. */
+    public function startTopUp(User $user, int $amount, string $providerKey): string
+    {
+        $gateway = $this->gateway($providerKey);
+        if (!$gateway || !$gateway->isConfigured() || $gateway->currency() !== 'IRT') {
+            throw new BillingException('billing.errors.provider_unavailable');
+        }
+        $payment = Payment::create([
+            'user_id' => $user->id, 'plan_id' => null, 'billing_interval' => 'wallet', 'provider' => $gateway->key(),
+            'amount' => $amount, 'currency' => 'IRT', 'status' => 'pending', 'customer_email' => $user->email,
+            'meta' => ['locale' => app()->getLocale(), 'mode' => 'one_time'],
+        ]);
+        $callback = URL::temporarySignedRoute('billing.callback', now()->addDay(), ['payment' => $payment->id]);
+        try {
+            $session = $gateway->start($payment, $callback, __('billing.interval.wallet'));
+        } catch (GatewayException|\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+            $payment->update(['status' => 'failed', 'failure_reason' => mb_substr($e->getMessage(), 0, 500)]);
+            throw new BillingException('billing.errors.provider_error');
+        }
+        $payment->update(['provider_reference' => $session->reference]);
+        return $session->redirectUrl;
+    }
+
     /** Whether checkouts with this gateway create an auto-renewing provider subscription. */
     public function recurringFor(PaymentGateway $gateway): bool
     {
@@ -173,6 +197,13 @@ final class BillingService
 
     private function activatePaid(Payment $payment): void
     {
+        if ($payment->billing_interval === 'wallet') {
+            DB::table('wallet_transactions')->insertOrIgnore([
+                'user_id' => $payment->user_id, 'amount' => (int) $payment->amount, 'type' => 'topup',
+                'payment_id' => $payment->id, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            return;
+        }
         $user = User::query()->find($payment->user_id);
         $plan = Plan::query()->find($payment->plan_id);
         if (!$user || !$plan) {
