@@ -70,6 +70,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:va
 <label class="check"><input type="checkbox" name="calendar_blocks_planning" value="1" @checked($prefs['calendar_blocks_planning'])> {{ __('settings.calendar_blocks_planning') }}</label>
 <label class="check"><input type="checkbox" name="rituals_enabled" value="1" @checked($prefs['rituals_enabled'])> {{ __('settings.rituals_enabled') }}</label>
 <label class="check"><input type="checkbox" name="ritual_bot_nudges" value="1" @checked($prefs['ritual_bot_nudges'])> {{ __('settings.ritual_bot_nudges') }}</label>
+<div class="field"><label>{{ app()->getLocale() === 'fa' ? 'ساعت یادآور صبح' : 'Morning reminder time' }}</label><input type="time" name="ritual_morning_time" value="{{ auth()->user()->preference('ritual_morning_time') ?: '08:00' }}"></div>
+<div class="field"><label>{{ app()->getLocale() === 'fa' ? 'ساعت یادآور عصر (خالی: یک ساعت قبل از پایان کار)' : 'Evening reminder time (empty: an hour before work ends)' }}</label><input type="time" name="ritual_evening_time" value="{{ auth()->user()->preference('ritual_evening_time') }}"></div>
 <button class="btn primary">{{ __('settings.save_planning') }}</button>
 </form>
 </div>

@@ -40,7 +40,7 @@ final class SendBotNudges extends Command
         $users = User::query()->where('is_active', true)->whereNotNull('telegram_chat_id')->get();
         foreach ($users as $user) {
             if ($user->preference('ritual_bot_nudges') !== true || $user->preference('rituals_enabled') === false) continue;
-            $kind = PlannerUserContext::runAs((int) $user->id, fn () => $rituals->prompt($user));
+            $kind = PlannerUserContext::runAs((int) $user->id, fn () => $rituals->nudge($user));
             if (!$kind) continue;
             $day = $rituals->today($user)->toDateString();
             if (!Cache::add("bot-nudge:ritual:{$user->id}:{$day}:{$kind}", 1, now()->addHours(26))) continue;

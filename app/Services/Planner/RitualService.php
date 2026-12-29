@@ -57,6 +57,23 @@ final class RitualService
         return null;
     }
 
+    /** Which reminder the bot may send now: never before the user's chosen time, at most 4 hours after it. */
+    public function nudge(User $user): ?string
+    {
+        if ($user->preference('rituals_enabled') === false) return null;
+        $now = CarbonImmutable::now($user->preferredTimezone());
+        $day = $now->startOfDay();
+        $window = $this->scheduling->window($user, $day);
+        if (!$window) return null; // day off
+        $morning = $day->setTimeFromTimeString((string) ($user->preference('ritual_morning_time') ?: '08:00'));
+        $custom = $user->preference('ritual_evening_time');
+        $evening = $custom ? $day->setTimeFromTimeString((string) $custom) : $window[1]->subHour();
+        if ($now->gte($evening)) {
+            return $now->lt($evening->addHours(4)) && !$this->find($user, $day, 'evening') ? 'evening' : null;
+        }
+        return $now->gte($morning) && $now->lt($morning->addHours(4)) && !$this->find($user, $day, 'morning') ? 'morning' : null;
+    }
+
     // ------------------------------------------------------------------ morning
 
     public function morning(User $user): array
