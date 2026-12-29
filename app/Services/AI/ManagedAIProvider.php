@@ -76,5 +76,10 @@ final class ManagedAIProvider implements AIProviderInterface
             'success' => $ok, 'latency_ms' => $ms, 'error' => $error ? mb_substr($error, 0, 200) : null,
             'request_id' => Context::get('request_id'), 'created_at' => now(),
         ]);
+
+        $userId = PlannerUserContext::id() ?? auth()->id();
+        if ($ok && $userId) {
+            app(\App\Services\Billing\WalletService::class)->chargeAi((int) $userId, $c['provider']?->cost($prompt, $completion));
+        }
     }
 }

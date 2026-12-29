@@ -138,7 +138,11 @@ final class Entitlements
         UsageCounter::query()->insertOrIgnore($where + ['used' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $q = DB::table('usage_counters')->where($where);
         if ($limit !== null) {
-            $q->where('used', '<=', $limit - $amount);
+            $wallet = app(WalletService::class);
+            // With wallet credit, AI requests may go past the allowance; the call itself is then charged.
+            if ($metric !== 'ai_requests' || ! $wallet->enabled() || $wallet->balance((int) $user->id) <= 0) {
+                $q->where('used', '<=', $limit - $amount);
+            }
         }
         if ($q->update(['used' => DB::raw('used + '.(int) $amount), 'updated_at' => now()]) === 0) {
             throw new PlanLimitReached($metric, $limit);
